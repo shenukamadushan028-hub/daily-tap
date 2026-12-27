@@ -2,46 +2,44 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Daily Tap</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <style>
-body{margin:0;font-family:Arial,sans-serif;background:#0f172a;color:white;text-align:center;user-select:none;-webkit-user-select:none}
+body{margin:0;font-family:Arial,sans-serif;background:#0b1e3a;color:#fff;text-align:center;user-select:none}
 h1{margin-top:30px}
-#points{font-size:42px;font-weight:bold;margin:10px}
-#energy{color:#facc15;font-size:18px}
-#tap{width:220px;height:220px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 35%,#60a5fa,#1d4ed8);color:white;font-size:110px;font-weight:bold;margin-top:35px;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer}
-#tap:active{transform:scale(.96)}
-button.ad{margin-top:30px;padding:14px 22px;border:none;border-radius:12px;background:#facc15;font-size:16px;font-weight:bold}
-p{color:#cbd5e1;padding:0 20px}
+#points{font-size:42px;font-weight:bold;color:#ffd700}
+#coin{width:220px;height:220px;margin:30px auto;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe98a,#f5b301);color:#7a5200;font-size:90px;font-weight:bold;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer}
+#coin:active{transform:scale(.96)}
+button{background:#f5b301;border:0;padding:14px 22px;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer}
 </style>
 </head>
 <body>
 <h1>Daily Tap</h1>
 <div id="points">0</div>
-<div>Points</div>
-<div id="energy"></div>
-<button id="tap">D</button>
-<br>
-<button class="ad" onclick="watchAd()">📺 Ad බලලා Energy +100</button>
-<p>Points කියන්නේ game points විතරයි. මේවා රුපියල් නෙමෙයි.</p>
+<div>coins</div>
+<div id="coin" onclick="tap()">D</div>
+<p>Energy: <span id="energy">100</span>/100</p>
+<button onclick="watchAd()">📺 Watch Ad +50 Energy</button>
 <script>
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
 let today=new Date().toDateString();
-let data=JSON.parse(localStorage.getItem('dailytap')||'{}');
-if(data.date!==today){data={date:today,points:data.points||0,energy:500};}
-function save(){localStorage.setItem('dailytap',JSON.stringify(data));}
-function show(){
-document.getElementById('points').textContent=data.points;
-document.getElementById('energy').textContent='⚡ Energy: '+data.energy+' / 500';
-}
-document.getElementById('tap').onclick=function(){
-if(data.energy<=0){alert('Energy ඉවරයි! Ad එකක් බලලා තව ගන්න.');return;}
-data.energy--;data.points++;save();show();
-if(navigator.vibrate)navigator.vibrate(10);
-};
+let data=JSON.parse(localStorage.getItem('dailyTap')||'null');
+if(!data||data.day!==today){data={day:today,points:data?data.points:0,energy:100};}
+function save(){localStorage.setItem('dailyTap',JSON.stringify(data));}
+function show(){document.getElementById('points').textContent=data.points;document.getElementById('energy').textContent=data.energy;}
+function tap(){if(data.energy<=0){alert('Energy ඉවරයි! Ad එකක් බලලා energy ගන්න.');return;}data.energy--;data.points++;save();show();}
 function watchAd(){
-alert('Ads තාම සෙට් කරලා නෑ. ඉක්මනට එනවා!');
+  if(!window.Adsgram){alert('Ad එක තාම load වෙලා නෑ, ටිකකින් ආයෙත් ඔබන්න.');return;}
+  const AdController=window.Adsgram.init({blockId:"68303"});
+  AdController.show().then(()=>{
+    data.energy=Math.min(100,data.energy+50);
+    save();show();
+    alert('හරි! +50 Energy ලැබුනා 🎉');
+  }).catch(()=>{
+    alert('Ad එක සම්පූර්ණයෙන්ම බලන්න, එතකොට energy ලැබෙනවා.');
+  });
 }
 save();show();
 </script>
