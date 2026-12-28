@@ -7,12 +7,14 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <style>
-body{margin:0;font-family:Arial,sans-serif;background:#0b1e3a;color:#fff;text-align:center;user-select:none}
-h1{margin-top:30px}
+body{margin:0;font-family:Arial,sans-serif;background:#0b1e3a;color:#fff;text-align:center;user-select:none;padding-bottom:30px}
+h1{margin-top:25px}
 #points{font-size:42px;font-weight:bold;color:#ffd700}
-#coin{width:220px;height:220px;margin:30px auto;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe98a,#f5b301);color:#7a5200;font-size:90px;font-weight:bold;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer}
+#coin{width:220px;height:220px;margin:25px auto;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe98a,#f5b301);color:#7a5200;font-size:90px;font-weight:bold;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer}
 #coin:active{transform:scale(.96)}
-button{background:#f5b301;border:0;padding:14px 22px;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer}
+button{background:#f5b301;border:0;padding:14px 20px;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer;margin:6px}
+button:disabled{background:#666;color:#ccc}
+.small{color:#bcd3ff;font-size:14px}
 </style>
 </head>
 <body>
@@ -20,28 +22,69 @@ button{background:#f5b301;border:0;padding:14px 22px;border-radius:12px;font-siz
 <div id="points">0</div>
 <div>coins</div>
 <div id="coin" onclick="tap()">D</div>
-<p>Energy: <span id="energy">100</span>/100</p>
-<button onclick="watchAd()">📺 Watch Ad +50 Energy</button>
+<p>⚡ Energy: <span id="energy">100</span>/100</p>
+<p class="small">Energy refills automatically. Free to play!</p>
+<p>👆 Tap Power: <span id="power">1</span></p>
+<button id="dailyBtn" onclick="dailyBonus()">🎁 Claim Daily Bonus +100</button><br>
+<button onclick="upgrade()">⬆️ Upgrade Tap Power (200 coins)</button><br>
+<button onclick="watchAd()">📺 Watch Ad +50 Bonus Coins (Optional)</button>
 <script>
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
 let today=new Date().toDateString();
 let data=JSON.parse(localStorage.getItem('dailyTap')||'null');
-if(!data||data.day!==today){data={day:today,points:data?data.points:0,energy:100};}
-function save(){localStorage.setItem('dailyTap',JSON.stringify(data));}
-function show(){document.getElementById('points').textContent=data.points;document.getElementById('energy').textContent=data.energy;}
-function tap(){if(data.energy<=0){alert('Energy ඉවරයි! Ad එකක් බලලා energy ගන්න.');return;}data.energy--;data.points++;save();show();}
-function watchAd(){
-  if(!window.Adsgram){alert('Ad එක තාම load වෙලා නෑ, ටිකකින් ආයෙත් ඔබන්න.');return;}
-  const AdController=window.Adsgram.init({blockId:"68303"});
-  AdController.show().then(()=>{
-    data.energy=Math.min(100,data.energy+50);
-    save();show();
-    alert('හරි! +50 Energy ලැබුනා 🎉');
-  }).catch(()=>{
-    alert('Ad එක සම්පූර්ණයෙන්ම බලන්න, එතකොට energy ලැබෙනවා.');
-  });
+if(!data){data={points:0,energy:100,power:1,lastBonus:'',lastRefill:Date.now()};}
+function refill(){
+let now=Date.now();
+let gained=Math.floor((now-data.lastRefill)/2000);
+if(gained>0){
+http://data.energy=Math.min(100,data.energy+gained);
+http://data.lastRefill=now;
 }
-save();show();
+}
+function save(){localStorage.setItem('dailyTap',JSON.stringify(data));}
+function show(){
+refill();
+http://document.getElementById('points').textContent=data.points;
+http://document.getElementById('energy').textContent=data.energy;
+http://document.getElementById('power').textContent=data.power;
+let btn=document.getElementById('dailyBtn');
+if(data.lastBonus===today){btn.disabled=true;btn.textContent='🎁 Daily Bonus Claimed';}
+save();
+}
+function tap(){
+refill();
+if(data.energy<=0){alert('Energy refilling... wait a few seconds ⏳');return;}
+http://data.energy--;
+http://data.points+=data.power;
+show();
+}
+function dailyBonus(){
+if(data.lastBonus===today)return;
+http://data.lastBonus=today;
+http://data.points+=100;
+show();
+alert('🎉 +100 coins ලැබුනා!');
+}
+function upgrade(){
+if(data.points<200){alert('Coins 200ක් ඕනේ upgrade කරන්න.');return;}
+http://data.points-=200;
+http://data.power++;
+show();
+alert('⬆️ Tap Power දැන් '+data.power);
+}
+function watchAd(){
+if(!window.Adsgram){alert('Ad එක තාම load වෙලා නෑ, ටිකකින් ආයෙත් ඔබන්න.');return;}
+const AdController=window.Adsgram.init({blockId:"68303"});
+http://AdController.show().then(()=>{
+http://data.points+=50;
+show();
+alert('හරි! +50 Bonus Coins ලැබුනා 🎉');
+}).catch(()=>{
+alert('Ad එක සම්පූර්ණයෙන්ම බැලුවොත් bonus coins ලැබෙනවා.');
+});
+}
+setInterval(show,2000);
+show();
 </script>
 </body>
 </html>
